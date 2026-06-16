@@ -27,6 +27,15 @@ A full-stack AI-powered complaint management system that automatically classifie
 - Analytics dashboard — complaint volume, category breakdown, SLA breach rate, average resolution time
 - Canned response templates for common replies
 
+### Load Balancing
+When a complaint is submitted, the system automatically routes it to the least-loaded agent in that category's pool:
+
+1. Fetch all agents assigned to the complaint's category
+2. Count each agent's currently open complaints (status: Open, In Progress, or Escalated)
+3. Assign the complaint to the agent with the fewest open cases
+
+If no agents are assigned to a category yet, it falls back to the legacy single-agent assignment. Admins can assign multiple agents per category from the **Category → Agent Assignment** page.
+
 ### AI Classification
 - **Primary**: BiLSTM neural network trained on complaint data using FastText word embeddings
 - **Fallback**: Rule-based keyword scoring when model is unavailable
