@@ -196,4 +196,10 @@ Input (80 tokens)
 | Medium | 48 hours |
 | Low | 72 hours |
 
-Complaints breaching their SLA deadline are flagged automatically.
+Complaints breaching their SLA deadline (3 days) are handled automatically:
+
+- **Flagged** — `sla_breached` is set to `true` for all unresolved complaints past the deadline
+- **Priority upgraded** — Medium and Low priority complaints are automatically raised to **High**
+- **Auto-escalated** — Open High-priority complaints (including just-upgraded ones) have their status changed to **Escalated**
+
+The SLA scheduler runs every hour and also checks on server startup.
