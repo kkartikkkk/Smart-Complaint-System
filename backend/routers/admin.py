@@ -566,3 +566,4 @@ def get_agent_performance(
 
     result.sort(key=lambda x: x["resolved"], reverse=True)
     return result
+                        

@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+complaints.db
+
+# Node
+node_modules/
+dist/
+
+# ML model files (large — optional to exclude)
+# backend/models/*.keras
+# backend/models/*.pkl
+# backend/models/*.model

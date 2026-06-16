@@ -46,14 +46,21 @@ def check_sla_breaches(db):
     for c in unresolved:
         if not c.sla_breached:
             c.sla_breached = True
-
             breached += 1
 
+        # Upgrade priority to High if SLA breached and priority is Medium or Low
+        if c.priority in ("Medium", "Low"):
+            c.priority = "High"
+            c.resolution_note = (c.resolution_note or "") + \
+                f"\n[PRIORITY UPGRADED] Priority raised to High due to SLA breach on " \
+                f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC."
+
+        # Escalate all Open High-priority complaints (includes just-upgraded ones)
         if c.status == "Open" and c.priority == "High":
             c.status = "Escalated"
-
-            c.resolution_note = (c.resolution_note or "") +                f"\n[AUTO-ESCALATED] SLA of {SLA_DAYS} days breached on "                f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC."
-
+            c.resolution_note = (c.resolution_note or "") + \
+                f"\n[AUTO-ESCALATED] SLA of {SLA_DAYS} days breached on " \
+                f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC."
             escalated += 1
 
     if breached or escalated:
@@ -105,53 +112,4 @@ async def lifespan(app: FastAPI):
     task.cancel()
 
 app = FastAPI(
-    title="Smart Complaint Handling System",
-
-    description="E-Commerce complaint management with NLP-powered classification",
-
-    version="2.0.0",
-
-    lifespan=lifespan,
-
-)
-
-app.add_middleware(
-    CORSMiddleware,
-
-    allow_origins=["http://localhost:5173", "http://localhost:3000", "*"],
-
-    allow_credentials=True,
-
-    allow_methods=["*"],
-
-    allow_headers=["*"],
-
-)
-
-app.include_router(auth_router.router)
-
-app.include_router(complaints.router)
-
-app.include_router(admin.router)
-
-app.include_router(chat.router)
-
-UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
-
-os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
-
-
-@app.get("/", tags=["Health"])
-
-
-def root():
-    return {"message": "Smart Complaint Handling System API v2", "status": "running"}
-
-
-@app.get("/health", tags=["Health"])
-
-
-def health():
-    return {"status": "ok", "sla_days": SLA_DAYS}
+    title="Smart Comp
