@@ -227,4 +227,3 @@ function CategoryRow({ ca, agents, saving, saved, onSave }) {
     </div>
   )
 }
-                              

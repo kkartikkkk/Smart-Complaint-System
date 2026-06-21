@@ -112,4 +112,53 @@ async def lifespan(app: FastAPI):
     task.cancel()
 
 app = FastAPI(
-    title="Smart Comp
+    title="Smart Complaint Handling System",
+
+    description="E-Commerce complaint management with NLP-powered classification",
+
+    version="2.0.0",
+
+    lifespan=lifespan,
+
+)
+
+app.add_middleware(
+    CORSMiddleware,
+
+    allow_origins=["http://localhost:5173", "http://localhost:3000", "*"],
+
+    allow_credentials=True,
+
+    allow_methods=["*"],
+
+    allow_headers=["*"],
+
+)
+
+app.include_router(auth_router.router)
+
+app.include_router(complaints.router)
+
+app.include_router(admin.router)
+
+app.include_router(chat.router)
+
+UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
+
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
+
+@app.get("/", tags=["Health"])
+
+
+def root():
+    return {"message": "Smart Complaint Handling System API v2", "status": "running"}
+
+
+@app.get("/health", tags=["Health"])
+
+
+def health():
+    return {"status": "ok", "sla_days": SLA_DAYS}
